@@ -96,9 +96,10 @@ Field Notes are the AI/learning log. Each note renders in three parts, top to bo
 > **Where to save:** Each field note is a separate Markdown file in
 > `/Users/jasoncsherman/Documents/obsidian-vault/personal-site/src/content/field-notes/`
 >
-> **Filename:** kebab-case of the title, ending in `.md` — e.g. a note titled
-> "Typed content with collections" → `content-collections.md`. This becomes the
-> URL `/field-notes/content-collections/`. Keep filenames unique.
+> **Filename:** date + kebab-case of the title, ending in `.md` — e.g. a note
+> titled "Typed content with collections" from June 15, 2026 →
+> `2026-06-15-content-collections.md`. This becomes the URL
+> `/field-notes/2026-06-15-content-collections/`. Keep filenames unique.
 >
 > **Front matter** (between the `---` lines at the very top):
 > - `title:` (required) — the note title, in quotes.
@@ -147,7 +148,7 @@ Field Notes are the AI/learning log. Each note renders in three parts, top to bo
 
 ### Example field-note file
 
-`src/content/field-notes/content-collections.md`:
+`src/content/field-notes/2026-06-15-content-collections.md`:
 ```markdown
 ---
 title: "Typed content with collections"

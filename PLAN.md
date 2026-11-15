@@ -131,17 +131,20 @@ New stack ⇒ document as we go:
 
 Captured 2026-06-15. Not committed for any phase yet — parking lot for ideas to flesh out and prioritize later. Each note records what it is, where the data would come from, feasibility, and open questions.
 
-### 1. Running section
-- **What it is:** A section surfacing Jason's running — could be a lightweight "recently ran" feed, summary stats (weekly/monthly mileage, pace trends), or a few highlighted routes/races with a short "why it mattered" note in the same reflective voice as the rest of the site.
-- **Data source:** Strava. There's already a connected Strava integration available in this workspace (athlete profile, activity list, per-activity stats/streams, gear, zones), and Jason has a separate "Running Dashboard" app — so the data plumbing is a known quantity.
-- **Feasibility:** Medium. The tension is the site's content-first, no-database, no-API-keys principle (see Decisions + Deferred). Two honest options: **(a) static snapshot** — periodically pull from Strava and commit a small Markdown/JSON file of recent runs (stays true to the static, no-secrets model; manual or scripted refresh); **(b) live fetch** — call Strava at build time or runtime, which reintroduces an API token + maintenance, the exact thing V1 deliberately avoided. Lean (a) for V1-style purity.
-- **Open questions:** How much is enough — a single "Now"-style line ("running ~20mi/week, training for X") vs a full stats section? Does this overlap with the Running Dashboard app (link out to it instead of rebuilding)? How fresh does it need to be — does a monthly committed snapshot feel honest, or stale?
+### 1. Running section → **Races** (full spec: `RACES-FEATURE-SPEC.md`)
+- **Now specced — see [`RACES-FEATURE-SPEC.md`](RACES-FEATURE-SPEC.md) for the detail.** Summary below; that doc is the source of truth.
+- **What it is:** A running section **scoped to races, not every run** — a race log (completed + upcoming) plus a **distance summary** (per distance: count, PR, PR pace, and the race the PR was set in) that recomputes automatically as the source updates.
+- **Data source (changed):** Jason's existing **"RACE HISTORY" Google Sheet** (first tab, ~145 races back to 2011) — kept as the single source of truth, read at **build time** (lean: keyless "publish to web" CSV, no API key/secret). This **supersedes the earlier Strava plan**, which was rejected as too heavy (per-page API calls) and off-model for the static, no-secrets site.
+- **Locked decisions (2026-06-17):** races-only scope; sheet is source of truth (edit in one place, no second copy); completed-vs-upcoming derived from the Time field; **virtual races excluded entirely**; **sketch/placeholder rows expected and tolerated (treated as upcoming)**; distance summary auto-derived at build.
+- **Planned enrichment:** add **placement/field data** (overall, gender, age-group place + field size, percentile, official-result link) Jason has never kept — stored as **new sheet columns** going forward, with an optional per-race web backfill (Athlinks/NYRR/etc.). Feasibility test pending. Tracked in the spec.
+- **Still open:** section name (working title "Races"); optional one-time sheet tidy (Comments → columns); rebuild trigger for freshness; privacy; how to display variable-distance categories (UM/OTHER). All tracked in the spec.
 
-### 2. Travel section
-- **What it is:** A place section for trips — could be a map, a list of places with dates and a short reflection each, or photo-led entries. Note the brief already imagines Photos albums like "Places / Travel," so this may be a **facet of Photos rather than a standalone section** — worth deciding which.
-- **Data source:** Manual, Markdown-first (consistent with the rest of the site). Optionally a coordinates field per entry if a map is wanted.
-- **Feasibility:** Easy as a content collection (new `travel` collection or a `theme: travel` tag on Photos). A map adds scope: a static styled map image is cheap; an interactive map (Leaflet/MapLibre) is more JS + a tile source to maintain — counter to the lean-static ethos. Could start mapless and add one later.
-- **Open questions:** Standalone section, or a Travel view/tag inside Photos? Map or no map for V1? Organize by trip, by place, or chronologically? Privacy — comfortable publishing locations/dates, and any to keep vague?
+### 2. Travel section → **Passport** (full spec: `PASSPORT-FEATURE-SPEC.md`)
+- **Now fully specced — see [`PASSPORT-FEATURE-SPEC.md`](PASSPORT-FEATURE-SPEC.md) for the detail.** Summary below; that doc is the source of truth.
+- **What it is:** A standalone **Passport** section — a lightweight running log of trips. Each trip is one entry: a hero photo, a metadata stamp (month/year, location, reason), clickable coordinates → Google Maps, and an optional few-sentence note in the body.
+- **Locked decisions (2026-06-17):** standalone section (not a Photos facet); name "Passport"; trip note lives in the Markdown body; map shows all pins with the selected year highlighted; flight-path origin = New York City; map tech = D3-geo Robinson projection (no tile service/API key); **Phase 1 = entries + photos, Phase 2 = the interactive map.**
+- **Data source:** Manual, Markdown-first — new `passport` content collection with `location`, `start`/`end` dates, `reason`, `lat`/`lng`, `hero`. Store real dates, render month/year only.
+- **Still open:** photo handling (rides on §5 below), privacy stance on exact coordinates/dates, and date-range rendering (trips often span months/years). All tracked in the spec.
 
 ### 4. Public visitor / page-view counter
 - **What it is:** A *visible* on-page counter (the retro "you are visitor #1,234" or per-page view count) shown to visitors — distinct from private analytics. Note: **Vercel Web Analytics is already set up (2026-06-15)** for Jason's own private numbers, so this idea is specifically about the *public-facing* display, not measurement.
