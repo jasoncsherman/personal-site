@@ -1,0 +1,492 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { getRaceData, formatTime, formatLocation, DISTANCE_LABELS, type Race } from "../lib/races";
+
+// Everything on this page is derived at build time from src/data/races.csv
+// (a committed snapshot of the race-history sheet). No hand-maintained numbers.
+const { snapshotDate, completed, upcoming, tentative, logByYear, summary, firstYear } = getRaceData();
+
+// Short labels for the log's Distance column.
+const SHORT: Record<string, string> = { HM: "Half", MA: "Marathon", UM: "Ultra", OTHER: "Other" };
+const short = (d: string) => SHORT[d] ?? d;
+
+const fmtDay = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const fmtFull = (d: Date) =>
+	d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const cleanName = (r: Race) => r.name;
+
+const hasMilestones = completed.some((r) => r.stateMilestone);
+const hasStars = completed.some((r) => r.majorsStars);
+
+const intro =
+	completed.length > 0
+		? `A log of the ${completed.length} in-person races I've finished since ${firstYear}, with a personal record for each distance. Virtual races are left out.`
+		: "A log of the races I've run, with a personal record for each distance.";
+---
+
+<Layout title="Races — Jason Sherman" description="A race log and personal records by distance.">
+	<PageHeader kicker="Races" title="Race log" intro={intro} />
+
+	<div class="container container--wide">
+		<p class="meta asof">Data as of <time datetime={snapshotDate}>{snapshotDate}</time></p>
+
+		{
+			(upcoming.length > 0 || tentative.length > 0) && (
+				<section class="sec" aria-labelledby="upcoming-h">
+					<div class="sec-head">
+						<h2 id="upcoming-h">Upcoming</h2>
+						{upcoming.length > 0 && <span class="meta">{upcoming.length}</span>}
+					</div>
+					{upcoming.length > 0 && (
+						<ul class="upcoming">
+							{upcoming.map((r) => (
+								<li class="up">
+									<time class="meta up-date" datetime={iso(r.date)}>
+										{fmtFull(r.date)}
+									</time>
+									<h3 class="ui-title up-name">{cleanName(r)}</h3>
+									<p class="up-sub">
+										{[DISTANCE_LABELS[r.distance], formatLocation(r)].filter(Boolean).join(" · ")}
+									</p>
+								</li>
+							))}
+						</ul>
+					)}
+					{tentative.length > 0 && (
+						<div class="tentative">
+							<h3 class="meta tentative-h">Tentative — no date set</h3>
+							<ul class="tentative-list">
+								{tentative.map((r) => (
+									<li>
+										<span class="meta">{r.year}</span> {cleanName(r)} <span class="meta">· {short(r.distance)}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+				</section>
+			)
+		}
+
+		<section class="sec" aria-labelledby="summary-h">
+			<div class="sec-head">
+				<h2 id="summary-h">By distance</h2>
+			</div>
+			<div class="table-wrap">
+				{/* Explicit roles keep table semantics when the rows restack on phones */}
+				<table class="tbl summary" role="table">
+					<caption>
+						Completed races and personal record (PR) at each distance. Pace is per mile.
+					</caption>
+					<thead role="rowgroup">
+						<tr role="row">
+							<th scope="col" role="columnheader">Distance</th>
+							<th scope="col" role="columnheader" class="num">Races</th>
+							<th scope="col" role="columnheader" class="num">PR</th>
+							<th scope="col" role="columnheader" class="num">PR pace</th>
+							<th scope="col" role="columnheader" class="pr-race">PR race</th>
+						</tr>
+					</thead>
+					<tbody role="rowgroup">
+						{summary.map((s) => (
+							<tr role="row">
+								<th scope="row" role="rowheader">{s.label}</th>
+								<td role="cell" class="num mono">{s.count}</td>
+								<td role="cell" class="num mono pr">
+									{s.prTime ?? <span aria-hidden="true">—</span>}
+									{!s.prTime && <span class="sr-only">none</span>}
+								</td>
+								<td role="cell" class="num mono">
+									{s.prPace ?? <span aria-hidden="true">—</span>}
+									{!s.prPace && <span class="sr-only">not applicable</span>}
+								</td>
+								<td role="cell" class="pr-race">
+									{s.pr ? (
+										<>
+											{cleanName(s.pr)}{" "}
+											<span class="meta">{s.pr.year}</span>
+										</>
+									) : (
+										<>
+											<span aria-hidden="true">—</span>
+											<span class="sr-only">none</span>
+										</>
+									)}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			<p class="meta table-note">
+				Ultramarathon and “other” races cover different actual distances, so no single pace is shown for them.
+			</p>
+		</section>
+
+		<section class="sec" aria-labelledby="log-h">
+			<div class="sec-head">
+				<h2 id="log-h">Every race</h2>
+				<span class="meta">newest first</span>
+			</div>
+			{
+				(hasMilestones || hasStars) && (
+					<p class="meta legend">
+						{hasMilestones && <span>State #n — the nth U.S. state raced in</span>}
+						{hasMilestones && hasStars && <span aria-hidden="true"> · </span>}
+						{hasStars && <span>★ n — nth World Marathon Majors star</span>}
+					</p>
+				)
+			}
+			{
+				logByYear.map(({ year, races }) => (
+					<div class="year">
+						<h3 class="year-h" id={`y${year}`}>
+							{year}
+						</h3>
+						<div class="table-wrap">
+							<table class="tbl log" role="table">
+								<caption class="sr-only">Races in {year}</caption>
+								{/* Explicit roles keep table semantics when the rows restack on phones */}
+								<thead role="rowgroup">
+									<tr role="row">
+										<th scope="col" role="columnheader" class="c-date">Date</th>
+										<th scope="col" role="columnheader">Race</th>
+										<th scope="col" role="columnheader" class="c-dist">Distance</th>
+										<th scope="col" role="columnheader" class="c-loc">Location</th>
+										<th scope="col" role="columnheader" class="num c-time">Time</th>
+									</tr>
+								</thead>
+								<tbody role="rowgroup">
+									{races.map((r) => (
+										<tr role="row">
+											<td role="cell" class="mono c-date">
+												<time datetime={iso(r.date)}>{fmtDay(r.date)}</time>
+											</td>
+											<th scope="row" role="rowheader" class="c-name">
+												{r.resultUrl ? (
+													<a class="result-link" href={r.resultUrl} rel="noopener">
+														{cleanName(r)}
+														<span class="sr-only"> (official result)</span>
+														<span aria-hidden="true"> ↗</span>
+													</a>
+												) : (
+													cleanName(r)
+												)}
+												{(r.stateMilestone || r.majorsStars || r.environment || r.note) && (
+													<span class="marks">
+														{r.majorsStars && (
+															<span class="mark mark--accent">
+																<span aria-hidden="true">★ {r.majorsStars}</span>
+																<span class="sr-only">World Marathon Majors star {r.majorsStars}</span>
+															</span>
+														)}
+														{r.stateMilestone && <span class="mark">State #{r.stateMilestone}</span>}
+														{r.environment && <span class="mark">{r.environment}</span>}
+														{r.note && <span class="note">{r.note}</span>}
+													</span>
+												)}
+											</th>
+											<td role="cell" class="mono c-dist">{short(r.distance)}</td>
+											<td role="cell" class="c-loc">{formatLocation(r)}</td>
+											<td role="cell" class="num mono c-time">
+												{r.timeSeconds !== undefined ? (
+													formatTime(r.timeSeconds)
+												) : (
+													<>
+														<span aria-hidden="true">—</span>
+														<span class="sr-only">no result recorded</span>
+													</>
+												)}
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				))
+			}
+		</section>
+	</div>
+</Layout>
+
+<style>
+	.asof {
+		margin-top: 18px;
+	}
+	.sec {
+		margin-top: 64px;
+	}
+	.sec-head {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		margin-bottom: 12px;
+	}
+	.sec-head h2 {
+		font-size: 32px;
+	}
+
+	/* ---- Upcoming strip ---- */
+	.upcoming {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 12px;
+	}
+	.up {
+		padding: 14px 16px 16px;
+		border: 1px solid var(--border);
+		border-left: 2px solid var(--accent);
+		border-radius: 4px;
+		background: var(--surface);
+	}
+	.up-date {
+		color: var(--accent);
+	}
+	.up-name {
+		font-size: 16px;
+		margin: 6px 0 4px;
+	}
+	.up-sub {
+		font-size: 13.5px;
+		color: var(--text-2);
+	}
+	.tentative {
+		margin-top: 18px;
+	}
+	.tentative-h {
+		font-weight: 400;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		margin-bottom: 6px;
+	}
+	.tentative-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-size: 14.5px;
+		color: var(--text-2);
+	}
+	.tentative-list li {
+		padding: 3px 0;
+	}
+
+	/* ---- Tables ---- */
+	.table-wrap {
+		border-top: 1px solid var(--border);
+		border-bottom: 1px solid var(--border);
+	}
+	.tbl {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 14.5px;
+	}
+	.tbl caption {
+		text-align: left;
+	}
+	.summary caption {
+		caption-side: top;
+		font-size: 13.5px;
+		color: var(--text-2);
+		padding: 10px 0;
+	}
+	.tbl th,
+	.tbl td {
+		text-align: left;
+		vertical-align: top;
+		padding: 10px 14px 10px 0;
+		border-top: 1px solid var(--border);
+		font-weight: 400;
+	}
+	.tbl th:last-child,
+	.tbl td:last-child {
+		padding-right: 0;
+	}
+	.tbl thead th {
+		font-family: var(--font-mono);
+		font-size: 11.5px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	.log thead th {
+		border-top: 0;
+	}
+	.tbl tbody th {
+		color: var(--text);
+		font-weight: 600;
+	}
+	.tbl td {
+		color: var(--text-2);
+	}
+	.tbl .num {
+		text-align: right;
+		white-space: nowrap;
+	}
+	.mono {
+		font-family: var(--font-mono);
+		font-size: 13px;
+	}
+	.summary tbody th {
+		white-space: nowrap;
+	}
+	.summary .pr {
+		color: var(--accent);
+	}
+	.table-note {
+		margin-top: 10px;
+		letter-spacing: 0.02em;
+		line-height: 1.6;
+	}
+
+	/* ---- Log ---- */
+	.legend {
+		margin-bottom: 4px;
+		letter-spacing: 0.02em;
+		line-height: 1.6;
+	}
+	.year {
+		margin-top: 36px;
+	}
+	.year-h {
+		font-size: 26px;
+		margin-bottom: 8px;
+	}
+	.log .c-date {
+		width: 68px;
+		white-space: nowrap;
+	}
+	.log .c-dist {
+		width: 84px;
+		white-space: nowrap;
+	}
+	.log .c-loc {
+		width: 24%;
+	}
+	.log .c-time {
+		width: 72px;
+		color: var(--text);
+	}
+	.result-link {
+		color: var(--accent);
+		border-bottom: 1px solid currentColor;
+	}
+	.marks {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 4px 10px;
+		margin-top: 4px;
+		font-weight: 400;
+	}
+	.mark {
+		font-family: var(--font-mono);
+		font-size: 11.5px;
+		letter-spacing: 0.04em;
+		color: var(--text-2);
+		white-space: nowrap;
+	}
+	.mark--accent {
+		color: var(--accent);
+	}
+	.note {
+		font-size: 13px;
+		font-style: italic;
+		color: var(--muted);
+	}
+
+	/* Phones: restack rows so neither table needs sideways scroll.
+	   Log: location folds under the race name. Summary: PR race drops to a second line. */
+	@media (max-width: 600px) {
+		.summary,
+		.summary thead,
+		.summary tbody {
+			display: block;
+		}
+		.summary caption {
+			display: block;
+		}
+		.summary tr {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 42px 62px 64px;
+			column-gap: 8px;
+			padding: 10px 0;
+			border-top: 1px solid var(--border);
+		}
+		.summary th,
+		.summary td {
+			border: 0;
+			padding: 0;
+		}
+		.summary tbody th {
+			white-space: normal;
+		}
+		.summary thead .pr-race {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+		}
+		.summary tbody .pr-race {
+			grid-column: 1 / -1;
+			font-size: 13px;
+			margin-top: 3px;
+		}
+		.log thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+		}
+		.log,
+		.log tbody {
+			display: block;
+		}
+		.log tr {
+			display: grid;
+			grid-template-columns: 58px minmax(0, 1fr) auto;
+			grid-template-areas:
+				"date name time"
+				"date loc dist";
+			column-gap: 10px;
+			padding: 10px 0;
+			border-top: 1px solid var(--border);
+		}
+		.log tbody tr:first-child {
+			border-top: 0;
+		}
+		.log tbody th,
+		.log tbody td {
+			border: 0;
+			padding: 0;
+			width: auto;
+		}
+		.log .c-date {
+			grid-area: date;
+		}
+		.log .c-name {
+			grid-area: name;
+		}
+		.log .c-time {
+			grid-area: time;
+		}
+		.log .c-loc {
+			grid-area: loc;
+			font-size: 13px;
+			margin-top: 2px;
+		}
+		.log .c-dist {
+			grid-area: dist;
+			text-align: right;
+			margin-top: 2px;
+		}
+	}
+</style>
