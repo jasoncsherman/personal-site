@@ -5,7 +5,7 @@ tool: "Claude Code"
 mode: "workflow"
 confidence: "growing"
 keyLesson: "Write down the system while the edges are still sharp."
-status: "draft"
+status: "published"
 ---
 
 Spent today turning the first build's learning into an actual reference library. That sounds a little grand, but the need is simple: I have a pile of new words and workflows in my head, and I do not trust them to stay there unless I write them down while they are still fresh.

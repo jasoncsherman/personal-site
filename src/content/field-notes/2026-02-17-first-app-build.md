@@ -5,7 +5,7 @@ tool: "Next.js + SQLite"
 mode: "learning"
 confidence: "growing"
 keyLesson: "A small local app can teach the shape of the whole stack."
-status: "draft"
+status: "published"
 ---
 
 Built the first version of the Job Leads Tracker today: cycles, leads, applications, local data, and a real interface I can actually use. "An app" is starting to feel less like one big mysterious object and more like a set of smaller pieces: pages, forms, database tables, and Git commits.

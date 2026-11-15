@@ -5,7 +5,7 @@ tool: "Next.js + Neon"
 mode: "experiment"
 confidence: "growing"
 keyLesson: "A project feels different once deployment is part of day one."
-status: "draft"
+status: "published"
 ---
 
 Kicked off the Running Dashboard today with the full foundation in place. The stack has real names now: Next.js for the web app, Tailwind for styling, Drizzle as the layer between the app and the database, Neon as the cloud database, and Vercel as the place that puts the app on the web.

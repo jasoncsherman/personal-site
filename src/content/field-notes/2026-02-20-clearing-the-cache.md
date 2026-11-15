@@ -5,7 +5,7 @@ tool: "Next.js"
 mode: "learning"
 confidence: "growing"
 keyLesson: "Before rewriting code, check whether the build state is stale."
-status: "draft"
+status: "published"
 ---
 
 The app started flickering on launch today with a Turbopack panic. Turbopack is the tool Next.js uses to bundle the app in development, which is another way of saying it prepares the code so the browser can run it. My first instinct was to treat the crash like a code problem. The actual fix was simpler.

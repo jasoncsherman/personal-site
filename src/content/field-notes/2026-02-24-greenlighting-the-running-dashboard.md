@@ -5,7 +5,7 @@ tool: "Strava API"
 mode: "experiment"
 confidence: "growing"
 keyLesson: "Research the constraint before falling in love with the idea."
-status: "draft"
+status: "published"
 ---
 
 Added the Running Dashboard as a serious project idea today, then did the first pass on whether Strava can actually support it. This feels like the right order. Before sketching charts or features, I need to know whether the data source is accessible, affordable, and stable enough for a personal project.

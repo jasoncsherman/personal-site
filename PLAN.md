@@ -1,16 +1,22 @@
 # Personal Site — Build Plan
 
-## Status — last updated 2026-06-16
+## Status — last updated 2026-11-14
 
 > This block is the **live status** and is updated each session. Everything below it (Context, Decisions, Phases, Verification, Backlog) is kept **frozen as the historical record** — what we planned and why — so don't rewrite those in place; just update this block.
 
 - **V1 (Phases 0–3): ✅ Built & deployed** at https://www.jasoncsherman.com (custom domain pulled forward from the deferred list). Vercel Web Analytics + Speed Insights in place.
-- **In flight:** Field Notes backfill — 5 draft pilot notes (oldest `DAILY-LOG.md` entries) under review. Once they pass: commit the pilot, then convert the rest of the log oldest-first. Tracked in `FIELD-NOTES-CONVERSION-INDEX.md`.
+- **Resumed 2026-11-14** after a ~5-month gap (last sessions 2026-06-15 → 06-17).
+  - The uncommitted June 16–17 work (field notes, conversion index, Passport + Races specs, plan/how-to edits) was committed and pushed.
+  - **Races shipped (v1)** — `/races`, nav item 06. Race log (upcoming / tentative / by year) + PR-by-distance summary, built from a **committed snapshot** of the "RACE HISTORY" Google Sheet (`src/data/races.csv`, parsed and validated in `src/lib/races.ts`; virtual races excluded). Snapshot dated 2026-11-14 — the page does **not** update when the sheet changes yet.
+  - **Races next step (decided 2026-11-14):** move to a build-time fetch so sheet edits reach the site — publish a *filtered* tab of the sheet (only the public columns) as CSV, keep the link in a Vercel env var, keep the committed snapshot as the fallback, and add a rebuild trigger (daily scheduled rebuild or a script in the sheet). Also open: whether sheet Comments should show publicly; Lighthouse a11y pass on `/races`.
+- **In flight:** Field Notes backfill — **10 notes** (Feb 17 → Mar 13 `DAILY-LOG.md` entries). 2026-11-14: facts checked against the log (no secrets/URLs), the last five restyled to match the first five (jargon explained in-line), and all 10 flipped to `status: published` so Jason can review them on the live site after the next push. Next: convert the rest of the log (Mar 14 onward) oldest-first. Tracked in `FIELD-NOTES-CONVERSION-INDEX.md`.
 - **V1 close-out (remaining):**
-  - Maintenance-workflow proof: add one new book unaided via `HOW-TO-ADD-CONTENT.md` (in progress with Jason).
-  - Footer LinkedIn link is a placeholder `href="#"` — needs Jason's real profile URL (`src/layouts/Layout.astro`).
+  - ~~LinkedIn placeholder links~~ — fixed 2026-11-14 (footer + About now point to the real profile).
+  - About links to `/resume.pdf`, which doesn't exist yet (dead link on the live site). Résumé deliberately skipped for now (2026-11-14) — either add the PDF later or hide the link.
+  - Real copy on Home / About / Now; mobile (hamburger) nav.
+  - Maintenance-workflow proof: add one new book unaided via `HOW-TO-ADD-CONTENT.md`.
   - *(optional perf)* Google Fonts stylesheet is render-blocking (~1.97s est. savings on Home); could async-load or self-host. Deferred unless we want the polish.
-- **Done this session (2026-06-16):**
+- **Done in the 2026-06-16 session:**
   - Field-note IA collision resolved (one concept, one home) — see resolved section below; commit `8d07130`.
   - Accessibility/UX pass against Web Interface Guidelines + Lighthouse on Home: **A11y 100, Best Practices 96, SEO 100, Performance 91**. Fixed: `color-scheme`, `theme-color`, `text-wrap: balance`, and metadata contrast (`--muted` now ≥4.5:1 in both themes). The two console 404s are Vercel insights scripts (preview-only; fine in prod).
 - **Backlog / V2 (parked, decisions needed):** **Photos** (how to handle images/display — undecided) · Running section · Travel section · public visitor counter · photo auto-import — details in §Future ideas below.
