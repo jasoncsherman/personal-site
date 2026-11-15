@@ -1,15 +1,16 @@
 # Personal Site — Build Plan
 
-## Status — last updated 2026-11-14
+## Status — last updated 2026-11-15
 
 > This block is the **live status** and is updated each session. Everything below it (Context, Decisions, Phases, Verification, Backlog) is kept **frozen as the historical record** — what we planned and why — so don't rewrite those in place; just update this block.
 
 - **V1 (Phases 0–3): ✅ Built & deployed** at https://www.jasoncsherman.com (custom domain pulled forward from the deferred list). Vercel Web Analytics + Speed Insights in place.
 - **Resumed 2026-11-14** after a ~5-month gap (last sessions 2026-06-15 → 06-17).
   - The uncommitted June 16–17 work (field notes, conversion index, Passport + Races specs, plan/how-to edits) was committed and pushed.
-  - **Races shipped (v1)** — `/races`, nav item 06. Race log (upcoming / tentative / by year) + PR-by-distance summary, built from a **committed snapshot** of the "RACE HISTORY" Google Sheet (`src/data/races.csv`, parsed and validated in `src/lib/races.ts`; virtual races excluded). Snapshot dated 2026-11-14 — the page does **not** update when the sheet changes yet.
-  - **Races next step (decided 2026-11-14):** move to a build-time fetch so sheet edits reach the site — publish a *filtered* tab of the sheet (only the public columns) as CSV, keep the link in a Vercel env var, keep the committed snapshot as the fallback, and add a rebuild trigger (daily scheduled rebuild or a script in the sheet). Also open: whether sheet Comments should show publicly; Lighthouse a11y pass on `/races`.
-- **In flight:** Field Notes backfill — **10 notes** (Feb 17 → Mar 13 `DAILY-LOG.md` entries). 2026-11-14: facts checked against the log (no secrets/URLs), the last five restyled to match the first five (jargon explained in-line), and all 10 flipped to `status: published` so Jason can review them on the live site after the next push. Next: convert the rest of the log (Mar 14 onward) oldest-first. Tracked in `FIELD-NOTES-CONVERSION-INDEX.md`.
+  - **Races shipped** — `/races`, nav item 06, live 2026-11-14. Upcoming strip + Tentative list, PR-by-distance summary, a **World Marathon Majors** section (first finish per star; repeat finishes matched by city), and the race log by year with a race count per year. Built from a **committed snapshot** of the "RACE HISTORY" Google Sheet (`src/data/races.csv`, parsed and validated in `src/lib/races.ts`; virtual races excluded). Snapshot is as of **2026-11-15** — the page does **not** update when the sheet changes yet.
+  - **▶ Next session — Races live(ish) data:** (1) Jason adds a second sheet tab that pulls only the public columns and publishes *that tab* as CSV; (2) link goes in a Vercel env var; (3) fetch at build with the committed snapshot as fallback; (4) daily scheduled rebuild. Done = a sheet edit shows on the site by the next morning with no manual step.
+  - **Races open items:** whether sheet Comments should show publicly; Lighthouse a11y pass on `/races`; delete the merged `feature/races` branch and the leftover `.claude/worktrees/` folder.
+- **In flight:** Field Notes backfill — **10 notes** (Feb 17 → Mar 13 `DAILY-LOG.md` entries). 2026-11-14: facts checked against the log (no secrets/URLs), the last five restyled to match the first five (jargon explained in-line), and all 10 flipped to `status: published` and pushed — live, awaiting Jason's read-through on the site. Next: convert the rest of the log (Mar 14 onward) oldest-first. Tracked in `FIELD-NOTES-CONVERSION-INDEX.md`.
 - **V1 close-out (remaining):**
   - ~~LinkedIn placeholder links~~ — fixed 2026-11-14 (footer + About now point to the real profile).
   - About links to `/resume.pdf`, which doesn't exist yet (dead link on the live site). Résumé deliberately skipped for now (2026-11-14) — either add the PDF later or hide the link.

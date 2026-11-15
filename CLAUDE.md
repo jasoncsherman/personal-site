@@ -21,10 +21,11 @@ Jason's personal website — a content-first "living archive" / personal signal 
 - **How to add content: `HOW-TO-ADD-CONTENT.md`** (front-matter reference + a copy-paste spec for the blog-writing agent)
 - Font decisions: `FONTS.md`
 - Content collections: `src/content/` (one folder per section); schemas in `src/content.config.ts`
+- **Races data:** `src/data/races.csv` — a committed snapshot of Jason's private "RACE HISTORY" Google Sheet (snapshot date in `src/data/races.meta.json`); parsed, validated and summarized in `src/lib/races.ts`; page is `src/pages/races.astro`. The sheet is the source of truth — never hand-edit numbers on the page; refresh the snapshot from the sheet instead. Spec: `RACES-FEATURE-SPEC.md`. (Live build-time fetch is the planned next step — see `PLAN.md` status.)
 - Dev reference docs: ~/Documents/obsidian-vault/Dev Reference/
 
 ## Information architecture (sections)
-Home · Writing · Photos · **Field Notes** (the AI/learning log — renamed from "AI Log", 2026-06-15) · **Bookshelf** · Projects · Now · About/Collaborate
+Home · Writing · Photos · **Field Notes** (the AI/learning log — renamed from "AI Log", 2026-06-15) · **Bookshelf** · **Races** (added 2026-11-14) · Projects · Now · About/Collaborate
 
 ## After completing any build phase — always do these without being asked
 1. **DAILY-LOG.md** — Add an entry for the session (newest at top, TL;DR + detail sections), dated by when the work happened
