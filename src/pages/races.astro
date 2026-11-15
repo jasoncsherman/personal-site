@@ -5,7 +5,7 @@ import { getRaceData, formatTime, formatLocation, DISTANCE_LABELS, type Race } f
 
 // Everything on this page is derived at build time from src/data/races.csv
 // (a committed snapshot of the race-history sheet). No hand-maintained numbers.
-const { snapshotDate, completed, upcoming, tentative, logByYear, summary, firstYear } = getRaceData();
+const { snapshotDate, completed, upcoming, tentative, logByYear, summary, majors, firstYear } = getRaceData();
 
 // Short labels for the log's Distance column.
 const SHORT: Record<string, string> = { HM: "Half", MA: "Marathon", UM: "Ultra", OTHER: "Other" };
@@ -16,6 +16,7 @@ const fmtFull = (d: Date) =>
 	d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const cleanName = (r: Race) => r.name;
+const countLabel = (n: number) => `${n} ${n === 1 ? "race" : "races"}`;
 
 const hasMilestones = completed.some((r) => r.stateMilestone);
 const hasStars = completed.some((r) => r.majorsStars);
@@ -125,6 +126,60 @@ const intro =
 			</p>
 		</section>
 
+		{
+			majors.length > 0 && (
+				<section class="sec" aria-labelledby="majors-h">
+					<div class="sec-head">
+						<h2 id="majors-h">World Marathon Majors</h2>
+						<span class="meta">
+							{majors.length} {majors.length === 1 ? "star" : "stars"}
+						</span>
+					</div>
+					<div class="table-wrap">
+						<table class="tbl log majors" role="table">
+							<caption class="majors-cap">
+								First finish at each Major, in the order the stars were earned.
+							</caption>
+							<thead role="rowgroup">
+								<tr role="row">
+									<th scope="col" role="columnheader" class="c-date">Star</th>
+									<th scope="col" role="columnheader">Marathon</th>
+									<th scope="col" role="columnheader" class="c-dist">Date</th>
+									<th scope="col" role="columnheader" class="c-loc">Location</th>
+									<th scope="col" role="columnheader" class="num c-time">Time</th>
+								</tr>
+							</thead>
+							<tbody role="rowgroup">
+								{majors.map(({ first, finishes, best }) => (
+									<tr role="row">
+										<td role="cell" class="mono c-date star">
+											<span aria-hidden="true">★ {first.majorsStars}</span>
+											<span class="sr-only">Star {first.majorsStars}</span>
+										</td>
+										<th scope="row" role="rowheader" class="c-name">
+											{cleanName(first)}
+											{finishes > 1 && (
+												<span class="marks">
+													<span class="mark">
+														{finishes} finishes · best {formatTime(best.timeSeconds!)} ({best.year})
+													</span>
+												</span>
+											)}
+										</th>
+										<td role="cell" class="mono c-dist">
+											<time datetime={iso(first.date!)}>{fmtFull(first.date!)}</time>
+										</td>
+										<td role="cell" class="c-loc">{formatLocation(first)}</td>
+										<td role="cell" class="num mono c-time">{formatTime(first.timeSeconds!)}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			)
+		}
+
 		<section class="sec" aria-labelledby="log-h">
 			<div class="sec-head">
 				<h2 id="log-h">Every race</h2>
@@ -143,7 +198,8 @@ const intro =
 				logByYear.map(({ year, races }) => (
 					<div class="year">
 						<h3 class="year-h" id={`y${year}`}>
-							{year}
+							{year}{" "}
+							<span class="meta year-count">{countLabel(races.length)}</span>
 						</h3>
 						<div class="table-wrap">
 							<table class="tbl log" role="table">
@@ -358,6 +414,22 @@ const intro =
 		font-size: 26px;
 		margin-bottom: 8px;
 	}
+	.year-count {
+		margin-left: 8px;
+		letter-spacing: 0.04em;
+	}
+	.majors-cap {
+		caption-side: top;
+		font-size: 13.5px;
+		color: var(--text-2);
+		padding: 10px 0;
+	}
+	.majors .star {
+		color: var(--accent);
+	}
+	.majors .c-dist {
+		width: 120px;
+	}
 	.log .c-date {
 		width: 68px;
 		white-space: nowrap;
@@ -447,7 +519,8 @@ const intro =
 			clip: rect(0, 0, 0, 0);
 		}
 		.log,
-		.log tbody {
+		.log tbody,
+		.majors caption {
 			display: block;
 		}
 		.log tr {

@@ -272,8 +272,22 @@ export function getRaceData(today: Date = new Date()) {
 		return { ...row, pr, prTime: formatTime(pr.timeSeconds!), prPace: miles ? formatPace(pr.timeSeconds!, miles) : undefined };
 	});
 
+	// World Marathon Majors: the sheet marks the first finish at each Major with a star count (⭐ × n).
+	// Repeat finishes aren't starred, so they're matched as completed marathons in the same city and country.
+	const majors = completed
+		.filter((r) => r.majorsStars)
+		.sort((a, b) => a.majorsStars! - b.majorsStars!)
+		.map((first) => {
+			const finishes = completed.filter(
+				(r) => r.distance === "MA" && r.city === first.city && r.country === first.country,
+			);
+			const best = finishes.reduce((b, r) => (r.timeSeconds! < b.timeSeconds! ? r : b), first);
+			return { first, finishes: finishes.length, best };
+		});
+
 	return {
 		snapshotDate: meta.snapshotDate,
+		majors,
 		completed,
 		upcoming,
 		noResult,
