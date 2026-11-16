@@ -1,174 +1,97 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { getBooksMeta } from "../lib/openlibrary";
+import { shelf, stars, fmtMonth, reviewHtml, snapshotDate, type Shelf } from "../lib/books";
 
-const entries = await getCollection("bookshelf");
-const isbns = entries.map((e) => e.data.isbn).filter((x): x is string => Boolean(x));
-const meta = await getBooksMeta(isbns);
-
-const books = entries.map((e) => {
-	const m = e.data.isbn ? meta[e.data.isbn] ?? {} : {};
-	return {
-		id: e.id,
-		status: e.data.status,
-		started: e.data.started,
-		finished: e.data.finished,
-		rating: e.data.rating,
-		note: e.body?.trim() || "",
-		title: e.data.title || m.title || "Untitled",
-		author: e.data.author || m.author || "",
-		year: m.year,
-		pages: m.pages,
-		coverUrl: m.coverUrl,
-	};
-});
-
-type Book = (typeof books)[number];
-
-const reading = books.filter((b) => b.status === "reading");
-const tbr = books.filter((b) => b.status === "tbr");
-const read = books
-	.filter((b) => b.status === "read")
-	.sort((a, b) => (b.finished?.valueOf() ?? 0) - (a.finished?.valueOf() ?? 0));
-const setAside = books.filter((b) => b.status === "abandoned");
-
-const fmtMonth = (d?: Date) =>
-	d ? d.toLocaleDateString("en-US", { year: "numeric", month: "short" }) : undefined;
-
-const detailLine = (b: Book) =>
-	[b.author, b.year, b.pages ? `${b.pages} pp` : undefined].filter(Boolean).join(" · ");
+// Order and labels for each shelf. Empty shelves are skipped.
+const shelves: { status: Shelf; heading: string; tag?: string; tagClass?: string; countNote?: string }[] = [
+	{ status: "currently_reading", heading: "Currently reading", tag: "Reading", tagClass: "tag--accent" },
+	{ status: "finished", heading: "Read", countNote: "most recent first" },
+	{ status: "want_to_read", heading: "To be read", tag: "TBR", tagClass: "tag--outline" },
+	{ status: "did_not_finish", heading: "Set aside", tag: "Set aside" },
+];
 ---
 
 <Layout title="Bookshelf — Jason Sherman" description="What I'm reading, have read, and mean to read.">
 	<PageHeader
 		kicker="Bookshelf"
 		title="What I'm reading"
-		intro="A living shelf. Covers and details come from Open Library; the notes on why a book mattered are mine."
+		intro="A living shelf, logged as I read in Readwise Books. The ratings and reviews are mine."
 	/>
 
 	<div class="container container--wide">
+		<p class="meta snapshot">Synced from Readwise Books · {fmtMonth(snapshotDate)}</p>
 		{
-			reading.length > 0 && (
-				<section class="shelf">
-					<div class="shelf-head">
-						<h2>Currently reading</h2>
-						<span class="meta">{reading.length}</span>
-					</div>
-					<ul class="books">
-						{reading.map((b) => (
-							<li class="book">
-								{b.coverUrl ? (
-									<img src={b.coverUrl} alt={`Cover of ${b.title}`} class="cover" loading="lazy" />
-								) : (
-									<span class="cover cover--ph" aria-hidden="true" />
-								)}
-								<div class="book-main">
-									<h3 class="ui-title book-title">{b.title}</h3>
-									<p class="book-detail meta">{detailLine(b)}</p>
-									{b.note && <p class="book-why">{b.note}</p>}
-								</div>
-								<span class="tag tag--accent">Reading</span>
-							</li>
-						))}
-					</ul>
-				</section>
-			)
-		}
-
-		{
-			tbr.length > 0 && (
-				<section class="shelf">
-					<div class="shelf-head">
-						<h2>To be read</h2>
-						<span class="meta">{tbr.length}</span>
-					</div>
-					<ul class="books">
-						{tbr.map((b) => (
-							<li class="book">
-								{b.coverUrl ? (
-									<img src={b.coverUrl} alt={`Cover of ${b.title}`} class="cover" loading="lazy" />
-								) : (
-									<span class="cover cover--ph" aria-hidden="true" />
-								)}
-								<div class="book-main">
-									<h3 class="ui-title book-title">{b.title}</h3>
-									<p class="book-detail meta">{detailLine(b)}</p>
-									{b.note && <p class="book-why">{b.note}</p>}
-								</div>
-								<span class="tag tag--outline">TBR</span>
-							</li>
-						))}
-					</ul>
-				</section>
-			)
-		}
-
-		{
-			read.length > 0 && (
-				<section class="shelf">
-					<div class="shelf-head">
-						<h2>Read</h2>
-						<span class="meta">{read.length} · most recent first</span>
-					</div>
-					<ul class="books">
-						{read.map((b) => (
-							<li class="book">
-								{b.coverUrl ? (
-									<img src={b.coverUrl} alt={`Cover of ${b.title}`} class="cover" loading="lazy" />
-								) : (
-									<span class="cover cover--ph" aria-hidden="true" />
-								)}
-								<div class="book-main">
-									<h3 class="ui-title book-title">{b.title}</h3>
-									<p class="book-detail meta">{detailLine(b)}</p>
-									{b.note && <p class="book-why">{b.note}</p>}
-								</div>
-								<div class="book-side">
-									{b.rating && (
-										<span class="rating" aria-label={`${b.rating} out of 5`}>{"★".repeat(b.rating)}</span>
-									)}
-									{fmtMonth(b.finished) && <span class="meta finished">{fmtMonth(b.finished)}</span>}
-								</div>
-							</li>
-						))}
-					</ul>
-				</section>
-			)
-		}
-
-		{
-			setAside.length > 0 && (
-				<section class="shelf">
-					<div class="shelf-head">
-						<h2>Set aside</h2>
-						<span class="meta">{setAside.length}</span>
-					</div>
-					<ul class="books">
-						{setAside.map((b) => (
-							<li class="book">
-								{b.coverUrl ? (
-									<img src={b.coverUrl} alt={`Cover of ${b.title}`} class="cover" loading="lazy" />
-								) : (
-									<span class="cover cover--ph" aria-hidden="true" />
-								)}
-								<div class="book-main">
-									<h3 class="ui-title book-title">{b.title}</h3>
-									<p class="book-detail meta">{detailLine(b)}</p>
-									{b.note && <p class="book-why">{b.note}</p>}
-								</div>
-								<span class="tag">Set aside</span>
-							</li>
-						))}
-					</ul>
-				</section>
-			)
+			shelves.map((s) => {
+				const list = shelf(s.status);
+				return (
+					list.length > 0 && (
+						<section class="shelf">
+							<div class="shelf-head">
+								<h2>{s.heading}</h2>
+								<span class="meta">{list.length}{s.countNote && ` · ${s.countNote}`}</span>
+							</div>
+							<ul class="books">
+								{list.map((b) => (
+									<li class="book">
+										{b.cover ? (
+											<img src={b.cover} alt={`Cover of ${b.title}`} class="cover" loading="lazy" width="56" />
+										) : (
+											<span class="cover cover--ph" aria-hidden="true" />
+										)}
+										<div class="book-main">
+											<h3 class="ui-title book-title">{b.title}</h3>
+											<p class="book-detail meta">{b.author}</p>
+											{b.review && !b.hideReview && (
+												<details class="review">
+													<summary>Read my review</summary>
+													<div class="review-body" set:html={reviewHtml(b.review)} />
+												</details>
+											)}
+										</div>
+										{s.status === "finished" ? (
+											<div class="book-side">
+												{b.rating && (
+													<span class="rating" aria-label={`${b.rating} out of 5`}>{stars(b.rating)}</span>
+												)}
+												{b.finished && <span class="meta finished">{fmtMonth(b.finished)}</span>}
+											</div>
+										) : (
+											s.tag && <span class={`tag ${s.tagClass ?? ""}`}>{s.tag}</span>
+										)}
+									</li>
+								))}
+							</ul>
+						</section>
+					)
+				);
+			})
 		}
 	</div>
 </Layout>
 
 <style>
+	.snapshot {
+		margin-top: 24px;
+	}
+	.review {
+		max-width: 62ch;
+	}
+	.review summary {
+		cursor: pointer;
+		font-size: 14px;
+		color: var(--accent);
+		width: fit-content;
+	}
+	.review-body {
+		margin-top: 10px;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--muted);
+	}
+	.review-body :global(p + p) {
+		margin-top: 0.8em;
+	}
 	.shelf {
 		margin-top: 64px;
 	}
@@ -218,13 +141,6 @@ const detailLine = (b: Book) =>
 	}
 	.book-detail {
 		margin-bottom: 8px;
-	}
-	.book-why {
-		font-size: 14.5px;
-		line-height: 1.5;
-		color: var(--muted);
-		font-style: italic;
-		max-width: 60ch;
 	}
 	.book-side {
 		flex: none;

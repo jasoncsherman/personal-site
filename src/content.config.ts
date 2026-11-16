@@ -4,19 +4,8 @@ import { glob } from "astro/loaders";
 // Each collection = a folder of Markdown files under src/content/<name>/.
 // The schema validates front matter: a bad value fails the build loudly.
 
-const bookshelf = defineCollection({
-	loader: glob({ pattern: "**/*.md", base: "./src/content/bookshelf" }),
-	schema: z.object({
-		isbn: z.string().optional(), // primary lookup key for Open Library
-		// title/author are fetched from Open Library; set these only to override/fallback
-		title: z.string().optional(),
-		author: z.string().optional(),
-		status: z.enum(["reading", "read", "tbr", "abandoned"]),
-		started: z.coerce.date().optional(),
-		finished: z.coerce.date().optional(), // used to sort the "Read" shelf
-		rating: z.number().min(1).max(5).optional(),
-	}),
-});
+// (The Bookshelf is not a collection: it's synced from Readwise Books into
+// src/data/books.json — see src/lib/books.ts.)
 
 const writing = defineCollection({
 	loader: glob({ pattern: "**/*.md", base: "./src/content/writing" }),
@@ -72,4 +61,4 @@ const photos = defineCollection({
 	}),
 });
 
-export const collections = { bookshelf, writing, projects, fieldNotes, photos };
+export const collections = { writing, projects, fieldNotes, photos };

@@ -7,7 +7,7 @@ A plain-language guide to adding things to your site — books, writing, project
 ## The big idea (read this once)
 
 - **Each piece of content is one Markdown file.** A book is a file. A blog post is a file. A project is a file.
-- **Folders are sections.** Every file inside `src/content/writing/` shows up on the Writing page; everything in `src/content/bookshelf/` shows up on the Bookshelf; and so on.
+- **Folders are sections.** Every file inside `src/content/writing/` shows up on the Writing page; everything in `src/content/projects/` shows up on Projects; and so on. (Exception: books come from Readwise Books — see the Bookshelf section below.)
 - **The top of each file (between the `---` lines) is "front matter"** — labelled fields the site uses to sort and display the entry. The part below the second `---` is the content itself.
 - **The filename becomes the web address.** `learning-in-public.md` in the writing folder becomes `yoursite.com/writing/learning-in-public/`. Use lowercase-words-with-dashes (called "kebab-case").
 
@@ -25,7 +25,7 @@ To **see your changes**, run `npm run dev` in the project folder and open the lo
 | To add a… | Put a `.md` file in… | Shows up on |
 |---|---|---|
 | Blog post / note | `src/content/writing/` | `/writing` |
-| Book | `src/content/bookshelf/` | `/bookshelf` |
+| Book | *log it in Readwise Books, then `npm run sync:books`* | `/bookshelf` |
 | Project | `src/content/projects/` | `/projects` |
 | Field note (AI/learning log) | `src/content/field-notes/` | `/field-notes` |
 | Photo album | `src/content/photos/` | `/photos` |
@@ -191,21 +191,15 @@ Lesson  Let the schema catch your typos.
 | `status` | – | `published` · `draft` (default `published`) |
 | `excerpt` | – | one sentence |
 
-### Bookshelf — `src/content/bookshelf/`
-Most details (title, author, cover, year, page count) are pulled automatically from **Open Library** using the ISBN — you usually only write the ISBN, the status, and your note.
-| Field | Required? | Values / format |
-|---|---|---|
-| `isbn` | ✅ (recommended) | the book's 13-digit ISBN in quotes, e.g. `"9780374159122"` |
-| `status` | ✅ | `reading` · `tbr` · `read` · `abandoned` |
-| `finished` | – | `YYYY-MM-DD` — used to sort the Read shelf |
-| `started` | – | `YYYY-MM-DD` |
-| `rating` | – | a number `1`–`5` |
-| `title` | – | **override** the fetched title (e.g. if Open Library has a translated/odd one) |
-| `author` | – | **override** the fetched author |
+### Bookshelf — synced from Readwise Books (no Markdown files)
+Books are **not** Markdown files. The `/bookshelf` page is built from your **Readwise Books** shelves.
 
-Body = your short "why it mattered" note (optional).
+**To add or update a book:**
+1. Log it in the Readwise Books app: shelf (reading / finished / want to read / did not finish), rating, review.
+2. In the project folder, run `npm run sync:books`. It saves a fresh snapshot to `src/data/books.json` and downloads covers into `public/covers/`.
+3. Commit the changed files and push. The site rebuilds from the snapshot.
 
-**Finding an ISBN:** look on the back cover near the barcode (the `978…`/`979…` number), or search the title on Google/Amazon/openlibrary.org and copy the ISBN-13. If a cover looks wrong or blank, try a different edition's ISBN, or set `title`/`author` manually.
+**Display fixes** (e.g. a messy author name from the catalog) go in `src/data/books.overrides.json`, keyed by the Readwise book id, so they survive re-syncs. Add `"hideReview": true` to keep a review off the site. Never hand-edit `books.json`; the next sync overwrites it.
 
 ### Projects — `src/content/projects/`
 | Field | Required? | Values / format |

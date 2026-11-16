@@ -1,7 +1,7 @@
 // Races — build-time loader for the committed snapshot of the "RACE HISTORY" sheet.
 //
 // The sheet is the source of truth; src/data/races.csv is a committed export of it,
-// so builds never depend on Google being reachable (same rule as the bookshelf data).
+// so builds never depend on Google being reachable (same rule as the Readwise bookshelf snapshot).
 // Every row is validated with Zod: an unknown distance label or an unparseable
 // non-empty time throws, which fails the build loudly. Partially-filled "sketch"
 // rows (no time, or no full date) are expected and never throw.
