@@ -10,7 +10,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "sync:books": "node --env-file=.env.local scripts/sync-books.mjs"
+    "sync:books": "node --env-file=.env.local scripts/sync-books.mjs",
+    "goodreads:preview": "node --env-file=.env.local scripts/goodreads-import.mjs preview",
+    "goodreads:import": "node --env-file=.env.local scripts/goodreads-import.mjs import"
   },
   "dependencies": {
     "@astrojs/mdx": "^6.0.3",

@@ -18,6 +18,8 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.local
+# Goodreads import workspace (personal data, backups)
+goodreads-import/
 .env.production
 
 # macOS-specific files

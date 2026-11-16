@@ -201,6 +201,20 @@ Books are **not** Markdown files. The `/bookshelf` page is built from your **Rea
 
 **Display fixes** (e.g. a messy author name from the catalog) go in `src/data/books.overrides.json`, keyed by the Readwise book id, so they survive re-syncs. Add `"hideReview": true` to keep a review off the site. Never hand-edit `books.json`; the next sync overwrites it.
 
+#### One-time: bringing Goodreads history into Readwise (selectively)
+Readwise's own in-app Goodreads import pulls everything. This script lets you pick.
+1. **Export from Goodreads** (website): My Books → Import and export → Export Library. Save the CSV anywhere.
+2. **Add your private Readwise token** to `.env.local` after `READWISE_TOKEN=` (copy it from https://readwise.io/access_token). This one has full access to your account, so delete it when you're done.
+3. **Preview:** `npm run goodreads:preview -- ~/Downloads/goodreads_library_export.csv`. This writes `goodreads-import/CHECKLIST.md`. Open it in Obsidian and tick/untick books. Defaults: read, currently reading and DNF are ticked; to-read is unticked; books already in Readwise are unticked with a ⚠ (so nothing you wrote in Readwise gets overwritten); custom Goodreads shelves can't be imported. **Dates:** Goodreads' export has no start dates, so each read/reading/DNF line has a blank `start:` to fill in as `YYYY-MM-DD`; finished books with no Goodreads finish date also get a `finish:`. Blank = no date sent. The script refuses a start date after the finish date.
+4. **Dry run:** `npm run goodreads:import` lists what would be sent. Nothing is sent.
+5. **Test one book:** `npm run goodreads:import -- --limit 1 --send` (the first ticked book), or pick a specific one with `--only gr:12345` (the number at the end of its checklist line). Then check it in the Readwise app. Worth testing one book *without* an ISBN too, since those are matched by title.
+6. **Import the rest:** `npm run goodreads:import -- --send`. It backs up your Readwise library first, and skips anything already sent (it re-checks the library each time).
+7. **Update the site:** `npm run sync:books`, then commit.
+
+8. **Afterwards:** keep the Goodreads CSV as an archive (outside the project, e.g. a vault archive folder); delete `READWISE_TOKEN` from `.env.local`; delete the `goodreads-import/` folder once you're happy with Readwise. From then on Readwise is where you log books.
+
+`goodreads-import/` is gitignored (personal data and backups). This is a one-time import; re-running it is safe because it skips books already in Readwise.
+
 ### Projects — `src/content/projects/`
 | Field | Required? | Values / format |
 |---|---|---|
