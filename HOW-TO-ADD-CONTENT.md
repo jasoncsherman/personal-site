@@ -13,7 +13,7 @@ A plain-language guide to adding things to your site — books, writing, project
 
 All content lives under this folder:
 ```
-/Users/jasoncsherman/Documents/obsidian-vault/personal-site/src/content/
+/Users/jasoncsherman/projects/personal-site/src/content/
 ```
 
 To **see your changes**, run `npm run dev` in the project folder and open the local link. To **publish**, commit and push (once deployment is set up).
@@ -39,7 +39,7 @@ To **see your changes**, run `npm run dev` in the project folder and open the lo
 You can paste the block below directly to the other agent that's turning your daily-log entries into blog posts.
 
 > **Where to save:** Each blog post is a separate Markdown file in
-> `/Users/jasoncsherman/Documents/obsidian-vault/personal-site/src/content/writing/`
+> `/Users/jasoncsherman/projects/personal-site/src/content/writing/`
 >
 > **Filename:** kebab-case of the title, ending in `.md` — e.g. a post titled
 > "Notes on learning in public" → `learning-in-public.md`. This becomes the URL
@@ -94,7 +94,7 @@ pressure of an audience. That pressure is the point.
 Field Notes are the AI/learning log. Each note renders in three parts, top to bottom: a **metadata line** (date · tool · mode · confidence), the **note body**, and a one-line **Lesson** at the end. Paste the block below to the agent that turns your learning moments into field notes.
 
 > **Where to save:** Each field note is a separate Markdown file in
-> `/Users/jasoncsherman/Documents/obsidian-vault/personal-site/src/content/field-notes/`
+> `/Users/jasoncsherman/projects/personal-site/src/content/field-notes/`
 >
 > **Filename:** date + kebab-case of the title, ending in `.md` — e.g. a note
 > titled "Typed content with collections" from June 15, 2026 →
@@ -140,7 +140,7 @@ Field Notes are the AI/learning log. Each note renders in three parts, top to bo
 > until reviewed.
 >
 > **Conversion index:** Maintain a non-content index at the project root:
-> `/Users/jasoncsherman/Documents/obsidian-vault/personal-site/FIELD-NOTES-CONVERSION-INDEX.md`.
+> `/Users/jasoncsherman/projects/personal-site/FIELD-NOTES-CONVERSION-INDEX.md`.
 > Track each source entry as it is converted so future agents can resume safely.
 > Suggested columns: `Source date`, `Note date`, `Title`, `Filename`, `Tool`,
 > `Mode`, `Confidence`, `Status`, `Key lesson`, `Notes`. Do not put the index
